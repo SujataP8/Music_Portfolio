@@ -1,0 +1,5 @@
+relationship TrackCountries_Tracks
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Track Countries'.'Track ID'
+	toColumn: Tracks.'Track ID'
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MusicCharts"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7e25b9d4-0c6f-4a1b-8f37-52ad90c1e6b8"
+  }
+}

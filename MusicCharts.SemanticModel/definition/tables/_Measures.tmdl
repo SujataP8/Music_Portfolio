@@ -1,0 +1,367 @@
+/// All report measures, grouped in display folders.
+table _Measures
+	lineageTag: fb833445-b08b-454e-8f60-f31739a33010
+
+	measure Tracks = COUNTROWS(Tracks)
+		formatString: #,0
+		displayFolder: 1 Popularity
+		lineageTag: e97b381e-00c8-4b48-bec6-34a5a7ea513a
+
+	measure Artists = DISTINCTCOUNT(Tracks[Artist])
+		formatString: #,0
+		displayFolder: 1 Popularity
+		lineageTag: 67cba5a8-e85e-445c-9d73-1aed3dec37fb
+
+	/// Average Deezer popularity, 0 - 100. The fair way to compare genres, because every genre has about 100 tracks.
+	measure 'Avg Score' = AVERAGE(Tracks[Score])
+		formatString: 0.0
+		displayFolder: 1 Popularity
+		lineageTag: f82f31ea-e5f8-47e0-8dd9-e44602f230b4
+
+	measure Mega-Hits = CALCULATE([Tracks], KEEPFILTERS(Tracks[Score] >= 90))
+		formatString: #,0
+		displayFolder: 1 Popularity
+		lineageTag: 8b18dffd-57fd-42e5-9dfc-f22f87e025c9
+
+	measure 'New Releases %' = DIVIDE(CALCULATE([Tracks], KEEPFILTERS(Tracks[Release Year] = 2026)), [Tracks])
+		formatString: 0.0%
+		displayFolder: 1 Popularity
+		lineageTag: 9986fc59-02fc-456f-868d-f1d2f3d9583d
+
+	measure 'Best Position' = MIN(Tracks[Best Pos])
+		formatString: 0
+		displayFolder: 1 Popularity
+		lineageTag: ef97f279-7463-4d1d-9eea-d764d625b49f
+
+	measure 'Chart Appearances' = SUM(Tracks[Chart Count])
+		formatString: #,0
+		displayFolder: 1 Popularity
+		lineageTag: b017bcd5-3446-47a4-9c51-f535e0060fa4
+
+	measure 'Top Artist' =
+			VAR _t = TOPN(1, VALUES(Tracks[Artist]), [Tracks], DESC, [Avg Score], DESC)
+			RETURN MAXX(_t, Tracks[Artist])
+		displayFolder: 2 Artists
+		lineageTag: c40dad76-9e94-49c0-9987-314a93f01648
+
+	/// Highest average score among artists with at least 3 tracks in the selection.
+	measure 'Best Artist' =
+			VAR _t = TOPN(1, FILTER(VALUES(Tracks[Artist]), [Tracks] >= 3), [Avg Score], DESC)
+			RETURN MAXX(_t, Tracks[Artist])
+		displayFolder: 2 Artists
+		lineageTag: b0cbc651-e4c7-4f88-983b-c1c46b6be534
+
+	measure 'Tracks per Artist' = DIVIDE([Tracks], [Artists])
+		formatString: 0.00
+		displayFolder: 2 Artists
+		lineageTag: cde1cb5d-374e-4cfb-827e-12cb5c921c58
+
+	measure 'One-Track Artists %' = DIVIDE(COUNTROWS(FILTER(VALUES(Tracks[Artist]), [Tracks] = 1)), [Artists])
+		formatString: 0.0%
+		displayFolder: 2 Artists
+		lineageTag: 0d231d17-7360-43ae-8620-8299bdf57a7a
+
+	measure 'Mega-Hit Artists' = CALCULATE([Artists], KEEPFILTERS(Tracks[Score] >= 90))
+		formatString: #,0
+		displayFolder: 2 Artists
+		lineageTag: 201097c8-17fb-4701-b29a-8518fb81d581
+
+	measure 'Avg BPM' = AVERAGE(Tracks[BPM])
+		formatString: 0
+		displayFolder: 3 Sound
+		lineageTag: b844d37c-2a21-49cb-b6dc-a1907f947edb
+
+	measure 'Avg Loudness' = AVERAGE(Tracks[Gain dB])
+		formatString: 0.0
+		displayFolder: 3 Sound
+		lineageTag: a1343925-1adf-4771-b82a-cf06e873eb19
+
+	measure 'Avg Duration' = AVERAGE(Tracks[Duration Sec])
+		formatString: 0
+		displayFolder: 3 Sound
+		lineageTag: 94ffc46f-b490-4e29-b27f-c79af2278e50
+
+	measure 'Explicit %' = DIVIDE(SUM(Tracks[Is Explicit]), [Tracks])
+		formatString: 0.0%
+		displayFolder: 3 Sound
+		lineageTag: 208fc502-6f01-48ff-a6ed-0f1d406b8135
+
+	/// Only a third of tracks have a BPM, so every tempo figure is based on those tracks only.
+	measure 'Tracks with BPM' = CALCULATE([Tracks], KEEPFILTERS(NOT ISBLANK(Tracks[BPM])))
+		formatString: #,0
+		displayFolder: 3 Sound
+		lineageTag: b0ae1e87-fd1c-4f65-8169-b521f4928a14
+
+	measure 'BPM Coverage %' = DIVIDE([Tracks with BPM], [Tracks])
+		formatString: 0.0%
+		displayFolder: 3 Sound
+		lineageTag: 62a37759-dff9-40fb-b03e-42924b281c03
+
+	measure 'iTunes Tracks' = CALCULATE([Tracks], KEEPFILTERS(Tracks[Is iTunes] = 1))
+		formatString: #,0
+		displayFolder: 4 iTunes
+		lineageTag: 0578978a-6d97-41ad-b8e9-a25249743db2
+
+	measure 'Crossover %' = DIVIDE([iTunes Tracks], [Tracks])
+		formatString: 0.0%
+		displayFolder: 4 iTunes
+		lineageTag: 4996a646-5a5a-42ba-8cb8-f494593a9d3e
+
+	measure 'Avg Stores per Hit' = AVERAGE(Tracks[iTunes Country Count])
+		formatString: 0.0
+		displayFolder: 4 iTunes
+		lineageTag: a9fc2432-966c-4a8a-9d96-29d3d8d4579a
+
+	measure 'iTunes Stores' = MAX(Tracks[iTunes Country Count])
+		formatString: 0
+		displayFolder: 4 iTunes
+		lineageTag: d032e0c8-6494-4bab-9388-eb8b73580f4c
+
+	measure 'Crossover Score' = CALCULATE([Avg Score], KEEPFILTERS(Tracks[Is iTunes] = 1))
+		formatString: 0.0
+		displayFolder: 4 iTunes
+		lineageTag: 6213a80b-830e-4905-9cad-e4b60081c9bf
+
+	measure 'Top Store' =
+			VAR _t = TOPN(1, FILTER(VALUES('Track Countries'[Country]), [iTunes Tracks] > 0), [iTunes Tracks], DESC, 'Track Countries'[Country], ASC)
+			RETURN MAXX(_t, 'Track Countries'[Country])
+		displayFolder: 4 iTunes
+		lineageTag: ae438505-1288-4e00-84d4-3ffc2654b900
+
+	measure 'Widest Hit' =
+			VAR _t = TOPN(1, FILTER(Tracks, Tracks[Is iTunes] = 1), Tracks[iTunes Country Count], DESC, Tracks[Score], DESC)
+			RETURN MAXX(_t, Tracks[Track])
+		displayFolder: 4 iTunes
+		lineageTag: 5b18fec9-a521-41d0-aa94-2e873f619b4f
+
+	/// Amber for the three strongest genres in the selection, slate for the rest.
+	measure 'Genre Colour' = IF(RANKX(ALLSELECTED(Tracks[Genre]), [Avg Score], , DESC) <= 3, "#FFB020", "#566074")
+		displayFolder: 5 Formatting
+		lineageTag: 75e2964e-6d17-4073-8a88-852fc9647c14
+
+	measure 'Explicit Colour' = IF(RANKX(ALLSELECTED(Tracks[Genre]), [Explicit %], , DESC) <= 3, "#F0508A", "#566074")
+		displayFolder: 5 Formatting
+		lineageTag: b9736a4a-84bc-4a99-be4a-6daa4c7fd312
+
+	/// Numeric value behind the selected KPI tile.
+	measure 'KPI Value' =
+			SWITCH(
+			    SELECTEDVALUE('KPI Tiles'[Metric]),
+			    "Tracks", [Tracks],
+			    "Artists", [Artists],
+			    "Avg Score", [Avg Score],
+			    "Mega-Hits", [Mega-Hits] + 0,
+			    "New Releases %", [New Releases %] + 0,
+			    "Tracks per Artist", [Tracks per Artist],
+			    "One-Track Artists %", [One-Track Artists %] + 0,
+			    "Mega-Hit Artists", [Mega-Hit Artists] + 0,
+			    "Avg BPM", [Avg BPM],
+			    "Avg Loudness", [Avg Loudness],
+			    "Avg Duration", [Avg Duration],
+			    "Explicit %", [Explicit %] + 0,
+			    "BPM Coverage %", [BPM Coverage %] + 0,
+			    "iTunes Tracks", [iTunes Tracks] + 0,
+			    "Crossover %", [Crossover %] + 0,
+			    "Avg Stores per Hit", [Avg Stores per Hit]
+			)
+		displayFolder: 6 SVG Visuals
+		lineageTag: 0bfafb61-b49b-4f18-a992-9a2867bf9a10
+
+	measure 'KPI Text' =
+			SWITCH(
+			    SELECTEDVALUE('KPI Tiles'[Metric]),
+			    "Top Artist", [Top Artist],
+			    "Best Artist", [Best Artist],
+			    "Top Store", [Top Store],
+			    "Widest Hit", [Widest Hit]
+			)
+		displayFolder: 6 SVG Visuals
+		lineageTag: 92efd31b-e064-42b4-9f31-217b28b31377
+
+	measure 'KPI Text Sub' =
+			VAR _top = [Top Artist]
+			VAR _best = [Best Artist]
+			VAR _store = [Top Store]
+			RETURN
+			    SWITCH(
+			        SELECTEDVALUE('KPI Tiles'[Metric]),
+			        "Top Artist", FORMAT(CALCULATE([Tracks], KEEPFILTERS(Tracks[Artist] = _top)), "0") & " tracks on the charts",
+			        "Best Artist", IF(ISBLANK(_best), "No artist has 3+ tracks", "Average score " & FORMAT(CALCULATE([Avg Score], KEEPFILTERS(Tracks[Artist] = _best)), "0.0", "en-US")),
+			        "Top Store", FORMAT(CALCULATE([iTunes Tracks], KEEPFILTERS('Track Countries'[Country] = _store)), "0") & " tracks charting",
+			        "Widest Hit", "Charting in " & FORMAT(MAX(Tracks[iTunes Country Count]), "0") & " of 12 stores"
+			    )
+		displayFolder: 6 SVG Visuals
+		lineageTag: 3e920be0-ecea-4e47-a8bd-3594b5a21a72
+
+	/// SVG KPI tile (226 x 96): value plus an equaliser of the same metric by release decade, 1960s to 2020s. The strongest decade is lit.
+	measure 'KPI Tile' =
+			VAR _key = SELECTEDVALUE('KPI Tiles'[Key])
+			VAR _label = SELECTEDVALUE('KPI Tiles'[Label])
+			VAR _fmt = SELECTEDVALUE('KPI Tiles'[Format])
+			VAR _accent = SELECTEDVALUE('KPI Tiles'[Accent])
+			VAR _isText = _fmt = "text"
+			VAR _v = [KPI Value]
+			VAR _raw = [KPI Text]
+			VAR _cut = IF(LEN(_raw) > 18, LEFT(_raw, 17) & UNICHAR(8230), _raw)
+			VAR _safe = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_cut, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;")
+			VAR _display =
+			    SWITCH(
+			        TRUE(),
+			        _isText, IF(ISBLANK(_raw), "-", _safe),
+			        ISBLANK(_v), "-",
+			        _fmt = "mss", INT(ROUND(_v, 0) / 60) & ":" & FORMAT(MOD(ROUND(_v, 0), 60), "00"),
+			        FORMAT(_v, _fmt, "en-US")
+			    )
+			VAR _dec =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER(VALUES(Tracks[Decade Sort]), Tracks[Decade Sort] >= 1960),
+			            "@v", [KPI Value]
+			        ),
+			        NOT ISBLANK([@v])
+			    )
+			VAR _min = MINX(_dec, [@v])
+			VAR _max = MAXX(_dec, [@v])
+			VAR _base = IF(_min < 0, _min * 1.15, 0)
+			VAR _bars =
+			    CONCATENATEX(
+			        _dec,
+			        VAR _h = 3 + 35 * DIVIDE([@v] - _base, _max - _base, 0)
+			        VAR _x = 128 + (Tracks[Decade Sort] - 1960) / 10 * 13
+			        RETURN
+			            "<rect x='" & _x & "' y='" & FORMAT(74 - _h, "0.0", "en-US") & "' width='9' height='" & FORMAT(_h, "0.0", "en-US") & "' rx='2' fill='" & _accent & "' fill-opacity='" & IF([@v] = _max, "1", "0.32") & "'/>",
+			        ""
+			    )
+			VAR _right =
+			    IF(
+			        _isText,
+			        "<circle cx='198' cy='52' r='22' fill='#0B0D12' stroke='#2E3646'/><circle cx='198' cy='52' r='16' fill='none' stroke='#2E3646'/><circle cx='198' cy='52' r='11' fill='none' stroke='#2E3646'/><circle cx='198' cy='52' r='7' fill='" & _accent & "'/><circle cx='198' cy='52' r='1.5' fill='#0B0D12'/>",
+			        _bars & "<text x='128' y='87' font-family='Segoe UI' font-size='8' fill='#8B92A3'>60s</text><text x='215' y='87' text-anchor='end' font-family='Segoe UI' font-size='8' fill='#8B92A3'>20s</text>"
+			    )
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='226' height='96' viewBox='0 0 226 96'>"
+			        & "<rect x='4' y='14' width='3' height='68' rx='1.5' fill='" & _accent & "'/>"
+			        & "<text x='16' y='23' font-family='Segoe UI' font-size='10' letter-spacing='0.6' fill='#9AA0AE'>" & _label & "</text>"
+			        & "<text x='16' y='" & IF(_isText, 53, 62) & "' font-family='Segoe UI Semibold' font-size='" & IF(_isText, IF(LEN(_raw) > 13, 13, 16), 30) & "' fill='#F4EFE6'>" & _display & "</text>"
+			        & IF(_isText, "<text x='16' y='74' font-family='Segoe UI' font-size='10.5' fill='#9AA0AE'>" & [KPI Text Sub] & "</text>", "")
+			        & _right
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISBLANK(_key), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 6 SVG Visuals
+		lineageTag: ebf89a79-4126-4868-8c36-e88975b21459
+		dataCategory: ImageUrl
+
+	/// SVG record card (350 x 180) for the highest-scoring track in the current selection.
+	measure 'Now Playing' =
+			VAR _r = TOPN(1, Tracks, Tracks[Score], DESC, Tracks[Track ID], ASC)
+			VAR _t0 = MAXX(_r, Tracks[Track])
+			VAR _a0 = MAXX(_r, Tracks[Artist])
+			VAR _t1 = IF(LEN(_t0) > 20, LEFT(_t0, 19) & UNICHAR(8230), _t0)
+			VAR _a1 = IF(LEN(_a0) > 24, LEFT(_a0, 23) & UNICHAR(8230), _a0)
+			VAR _t = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_t1, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;")
+			VAR _a = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_a1, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;")
+			VAR _g = SUBSTITUTE(MAXX(_r, Tracks[Genre]), "&", "&amp;")
+			VAR _s = MAXX(_r, Tracks[Score])
+			VAR _w = FORMAT(166 * _s / 100, "0.0", "en-US")
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='350' height='180' viewBox='0 0 350 180'>"
+			        & "<circle cx='82' cy='90' r='76' fill='#07080C' stroke='#2E3646'/>"
+			        & "<g fill='none' stroke='#262C39'><circle cx='82' cy='90' r='68'/><circle cx='82' cy='90' r='61'/><circle cx='82' cy='90' r='54'/><circle cx='82' cy='90' r='47'/><circle cx='82' cy='90' r='40'/></g>"
+			        & "<path d='M82,22 A68,68 0 0 1 141,56' fill='none' stroke='#F4EFE6' stroke-opacity='0.35' stroke-width='3' stroke-linecap='round'/>"
+			        & "<circle cx='82' cy='90' r='27' fill='#FFB020'/><circle cx='82' cy='90' r='19' fill='none' stroke='#0B0D12' stroke-opacity='0.35'/><circle cx='82' cy='90' r='4' fill='#0B0D12'/>"
+			        & "<text x='176' y='36' font-family='Segoe UI Semibold' font-size='17' fill='#F4EFE6'>" & _t & "</text>"
+			        & "<text x='176' y='57' font-family='Segoe UI' font-size='13' fill='#C9CCD4'>" & _a & "</text>"
+			        & "<text x='176' y='77' font-family='Segoe UI' font-size='11' fill='#9AA0AE'>" & _g & ", " & MAXX(_r, Tracks[Release Year]) & "</text>"
+			        & "<text x='176' y='124' font-family='Segoe UI Semibold' font-size='34' fill='#FFB020'>" & FORMAT(_s, "0.0", "en-US") & "</text>"
+			        & "<text x='342' y='124' text-anchor='end' font-family='Segoe UI' font-size='11' fill='#9AA0AE'>out of 100</text>"
+			        & "<rect x='176' y='136' width='166' height='5' rx='2.5' fill='#2A3140'/><rect x='176' y='136' width='" & _w & "' height='5' rx='2.5' fill='#FFB020'/>"
+			        & "<text x='176' y='163' font-family='Segoe UI' font-size='11' fill='#9AA0AE'>Best chart position " & MAXX(_r, Tracks[Best Pos]) & "</text>"
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISEMPTY(Tracks), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 6 SVG Visuals
+		lineageTag: 4760c4cc-23e2-4a11-ac0a-5feac5d7b03a
+		dataCategory: ImageUrl
+
+	/// SVG profile card (374 x 180) for the selected artist, or the most charted artist when none is selected.
+	measure 'Artist Spotlight' =
+			VAR _name = SELECTEDVALUE(Tracks[Artist], [Top Artist])
+			VAR _n = CALCULATE([Tracks], KEEPFILTERS(Tracks[Artist] = _name))
+			VAR _s = CALCULATE([Avg Score], KEEPFILTERS(Tracks[Artist] = _name))
+			VAR _p = CALCULATE([Best Position], KEEPFILTERS(Tracks[Artist] = _name))
+			VAR _m1 = CALCULATE([Tracks], KEEPFILTERS(Tracks[Artist] = _name), KEEPFILTERS(Tracks[Score] >= 90)) + 0
+			VAR _m2 = CALCULATE([Tracks], KEEPFILTERS(Tracks[Artist] = _name), KEEPFILTERS(Tracks[Score] >= 70 && Tracks[Score] < 90)) + 0
+			VAR _m3 = CALCULATE([Tracks], KEEPFILTERS(Tracks[Artist] = _name), KEEPFILTERS(Tracks[Score] >= 50 && Tracks[Score] < 70)) + 0
+			VAR _m4 = _n - _m1 - _m2 - _m3
+			VAR _u = DIVIDE(350, _n)
+			VAR _cut = IF(LEN(_name) > 30, LEFT(_name, 29) & UNICHAR(8230), _name)
+			VAR _safe = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_cut, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;")
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='374' height='180' viewBox='0 0 374 180'>"
+			        & "<text x='12' y='28' font-family='Segoe UI Semibold' font-size='20' fill='#F4EFE6'>" & _safe & "</text>"
+			        & "<g font-family='Segoe UI Semibold' font-size='30' fill='#F4EFE6'><text x='12' y='78'>" & _n & "</text><text x='136' y='78' fill='#FFB020'>" & FORMAT(_s, "0.0", "en-US") & "</text><text x='260' y='78'>" & _p & "</text></g>"
+			        & "<g font-family='Segoe UI' font-size='11' fill='#9AA0AE'><text x='12' y='96'>tracks</text><text x='136' y='96'>average score</text><text x='260' y='96'>best position</text></g>"
+			        & "<rect x='12' y='116' width='" & FORMAT(_u * _m1, "0.0", "en-US") & "' height='14' fill='#FFB020' stroke='#141821' stroke-width='2'/>"
+			        & "<rect x='" & FORMAT(12 + _u * _m1, "0.0", "en-US") & "' y='116' width='" & FORMAT(_u * _m2, "0.0", "en-US") & "' height='14' fill='#C4851A' stroke='#141821' stroke-width='2'/>"
+			        & "<rect x='" & FORMAT(12 + _u * (_m1 + _m2), "0.0", "en-US") & "' y='116' width='" & FORMAT(_u * _m3, "0.0", "en-US") & "' height='14' fill='#85602A' stroke='#141821' stroke-width='2'/>"
+			        & "<rect x='" & FORMAT(12 + _u * (_m1 + _m2 + _m3), "0.0", "en-US") & "' y='116' width='" & FORMAT(_u * _m4, "0.0", "en-US") & "' height='14' fill='#4A4337' stroke='#141821' stroke-width='2'/>"
+			        & "<g><rect x='12' y='147' width='9' height='9' rx='2' fill='#FFB020'/><rect x='104' y='147' width='9' height='9' rx='2' fill='#C4851A'/><rect x='184' y='147' width='9' height='9' rx='2' fill='#85602A'/><rect x='284' y='147' width='9' height='9' rx='2' fill='#4A4337'/></g>"
+			        & "<g font-family='Segoe UI' font-size='11' fill='#C9CCD4'><text x='25' y='156'>Mega-hit " & _m1 & "</text><text x='117' y='156'>High " & _m2 & "</text><text x='197' y='156'>Moderate " & _m3 & "</text><text x='297' y='156'>Niche " & _m4 & "</text></g>"
+			        & "</svg>"
+			RETURN
+			    IF(NOT ISEMPTY(Tracks), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 6 SVG Visuals
+		lineageTag: 7e2ff6e0-c553-41f7-a7bb-fff12714e9e8
+		dataCategory: ImageUrl
+
+	/// SVG bar (80 x 18) of the average score, for table rows.
+	measure 'Score Bar' =
+			VAR _s = [Avg Score]
+			VAR _svg =
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='18' viewBox='0 0 80 18'>"
+			        & "<rect x='0' y='6' width='80' height='6' rx='3' fill='#2A3140'/>"
+			        & "<rect x='0' y='6' width='" & FORMAT(80 * _s / 100, "0.0", "en-US") & "' height='6' rx='3' fill='#FFB020'/></svg>"
+			RETURN
+			    IF(NOT ISBLANK(_s), "data:image/svg+xml;utf8," & SUBSTITUTE(_svg, "#", "%23"))
+		displayFolder: 6 SVG Visuals
+		lineageTag: 3b6a680d-74c6-4026-a55f-31409e9b7487
+		dataCategory: ImageUrl
+
+	/// SVG strip (288 x 18) of the 12 iTunes stores; lit cells are stores where the track charted.
+	measure 'Store Strip' =
+			VAR _list = SELECTEDVALUE(Tracks[iTunes Countries])
+			VAR _codes = {(0, "US"), (1, "CA"), (2, "MX"), (3, "BR"), (4, "GB"), (5, "FR"), (6, "DE"), (7, "ES"), (8, "IT"), (9, "AU"), (10, "JP"), (11, "ID")}
+			VAR _cells =
+			    CONCATENATEX(
+			        _codes,
+			        VAR _on = CONTAINSSTRING(_list, [Value2])
+			        RETURN
+			            "<rect x='" & [Value1] * 24 & "' y='1' width='22' height='16' rx='3' fill='" & IF(_on, "#2CC5B0", "#1E2430") & "'/>"
+			                & "<text x='" & [Value1] * 24 + 11 & "' y='13' text-anchor='middle' font-family='Segoe UI Semibold' font-size='10' fill='" & IF(_on, "#0B0D12", "#6B7282") & "'>" & [Value2] & "</text>",
+			        "",
+			        [Value1], ASC
+			    )
+			RETURN
+			    IF(NOT ISBLANK(_list), "data:image/svg+xml;utf8," & SUBSTITUTE("<svg xmlns='http://www.w3.org/2000/svg' width='288' height='18' viewBox='0 0 288 18'>" & _cells & "</svg>", "#", "%23"))
+		displayFolder: 6 SVG Visuals
+		lineageTag: c38db115-695f-42a6-b30e-27aced545062
+		dataCategory: ImageUrl
+
+	column Measures
+		dataType: string
+		isHidden
+		lineageTag: 156a8dc7-e908-4612-874b-4e7140f187ea
+		summarizeBy: none
+		sourceColumn: Measures
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Measures = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

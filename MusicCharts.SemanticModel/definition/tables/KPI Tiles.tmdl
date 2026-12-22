@@ -1,0 +1,69 @@
+/// Disconnected config table for the SVG KPI tiles. Each tile visual filters one Key.
+table 'KPI Tiles'
+	isHidden
+	lineageTag: a5a8336f-056f-4e74-bb07-39abdfb387fd
+
+	column Key
+		dataType: string
+		isKey
+		lineageTag: f4ca1d2e-56c0-43e9-98ba-e232f02b2536
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Label
+		dataType: string
+		lineageTag: 0be24398-2d04-4e9f-a175-8835e255d19d
+		summarizeBy: none
+		sourceColumn: Label
+
+	column Metric
+		dataType: string
+		lineageTag: b5ddf290-b3d5-42b3-b07b-a5b66475560b
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column Format
+		dataType: string
+		lineageTag: 3d7be669-932c-4d96-9762-403e3f6ce2d9
+		summarizeBy: none
+		sourceColumn: Format
+
+	column Accent
+		dataType: string
+		lineageTag: fa26ce09-1335-4a5b-b461-66b89b032239
+		summarizeBy: none
+		sourceColumn: Accent
+
+	partition 'KPI Tiles' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Key = text, Label = text, Metric = text, Format = text, Accent = text],
+				        {
+				            {"k11", "TRACKS", "Tracks", "#,0", "#FFB020"},
+				            {"k12", "ARTISTS", "Artists", "#,0", "#FFB020"},
+				            {"k13", "AVG POPULARITY SCORE", "Avg Score", "0.0", "#2CC5B0"},
+				            {"k14", "MEGA-HITS (SCORE 90+)", "Mega-Hits", "#,0", "#F0508A"},
+				            {"k15", "RELEASED IN 2026", "New Releases %", "0.0%", "#2CC5B0"},
+				            {"k21", "MOST CHARTED ARTIST", "Top Artist", "text", "#FFB020"},
+				            {"k22", "TOP SCORE, 3+ TRACKS", "Best Artist", "text", "#F0508A"},
+				            {"k23", "TRACKS PER ARTIST", "Tracks per Artist", "0.00", "#2CC5B0"},
+				            {"k24", "ONE-TRACK ARTISTS", "One-Track Artists %", "0.0%", "#2CC5B0"},
+				            {"k25", "ARTISTS WITH A MEGA-HIT", "Mega-Hit Artists", "#,0", "#F0508A"},
+				            {"k31", "AVG TEMPO (BPM)", "Avg BPM", "0", "#FFB020"},
+				            {"k32", "AVG LOUDNESS (DB)", "Avg Loudness", "0.0", "#FFB020"},
+				            {"k33", "AVG TRACK LENGTH", "Avg Duration", "mss", "#2CC5B0"},
+				            {"k34", "EXPLICIT LYRICS", "Explicit %", "0.0%", "#F0508A"},
+				            {"k35", "TRACKS WITH BPM DATA", "BPM Coverage %", "0.0%", "#9AA0AE"},
+				            {"k41", "TRACKS ON ITUNES CHARTS", "iTunes Tracks", "#,0", "#FFB020"},
+				            {"k42", "ITUNES CROSSOVER RATE", "Crossover %", "0.0%", "#FFB020"},
+				            {"k43", "STORES PER CROSSOVER HIT", "Avg Stores per Hit", "0.0", "#2CC5B0"},
+				            {"k44", "BIGGEST ITUNES MARKET", "Top Store", "text", "#2CC5B0"},
+				            {"k45", "WIDEST-TRAVELLED HIT", "Widest Hit", "text", "#F0508A"}
+				        })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

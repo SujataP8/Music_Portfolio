@@ -1,0 +1,218 @@
+/// One row per track, snapshot of 1 Dec 2026. Roughly the top 100 Deezer chart positions of each of 27 genres.
+table Tracks
+	lineageTag: 1085d496-7d5f-4055-bf2d-3eff8b1df9f9
+
+	column 'Track ID'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 09183fa5-3dec-41e4-892d-4f362589c172
+		summarizeBy: none
+		sourceColumn: Track ID
+
+	column Track
+		dataType: string
+		lineageTag: 9fd5ec4e-5ff0-49ca-baf2-13aa0ad55bac
+		summarizeBy: none
+		sourceColumn: Track
+
+	column Artist
+		dataType: string
+		lineageTag: 7d95aab5-da68-4b24-bf10-d924de984872
+		summarizeBy: none
+		sourceColumn: Artist
+
+	column Album
+		dataType: string
+		lineageTag: 52f8c5a4-5619-4614-bc61-46730cab24b2
+		summarizeBy: none
+		sourceColumn: Album
+
+	column Genre
+		dataType: string
+		lineageTag: 651de1ce-e83a-427b-939c-f57950ec9131
+		summarizeBy: none
+		sourceColumn: Genre
+
+	/// Deezer rank (0 - 1,000,000, higher is better) rescaled to 0 - 100.
+	column Score
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 9df6c2a7-7353-4c26-a085-5429f3e2fbff
+		summarizeBy: none
+		sourceColumn: Score
+
+	column 'Chart Count'
+		dataType: int64
+		isHidden
+		lineageTag: d6e9facb-3107-4a14-9b96-490246f816e7
+		summarizeBy: none
+		sourceColumn: Chart Count
+
+	column 'Best Pos'
+		dataType: int64
+		isHidden
+		lineageTag: 25393ee5-4b9d-4a98-a279-e280823ef2bd
+		summarizeBy: none
+		sourceColumn: Best Pos
+
+	column 'Duration Sec'
+		dataType: int64
+		isHidden
+		lineageTag: ac88bd03-c830-4a34-aba0-0c8c2d568d4a
+		summarizeBy: none
+		sourceColumn: Duration Sec
+
+	column BPM
+		dataType: double
+		isHidden
+		lineageTag: 6e0d6b5e-6a5f-4e3b-9126-ba7337cf102a
+		summarizeBy: none
+		sourceColumn: BPM
+
+	column 'Gain dB'
+		dataType: double
+		isHidden
+		lineageTag: e1e62d6a-16f3-4569-8568-82835372493e
+		summarizeBy: none
+		sourceColumn: Gain dB
+
+	column 'Is Explicit'
+		dataType: int64
+		isHidden
+		lineageTag: d01ccdef-084f-498d-81c6-e47154f6a461
+		summarizeBy: none
+		sourceColumn: Is Explicit
+
+	column 'Is iTunes'
+		dataType: int64
+		isHidden
+		lineageTag: c6aa2395-5572-4bcd-9441-1849b0f5dcea
+		summarizeBy: none
+		sourceColumn: Is iTunes
+
+	column 'iTunes Countries'
+		dataType: string
+		isHidden
+		lineageTag: dd62d93d-bc65-43e7-874c-f4084a524a36
+		summarizeBy: none
+		sourceColumn: iTunes Countries
+
+	column 'iTunes Country Count'
+		dataType: int64
+		isHidden
+		lineageTag: 32170cad-42f8-4d46-af22-2ad7ffa2eedd
+		summarizeBy: none
+		sourceColumn: iTunes Country Count
+
+	column 'Release Date'
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: d39a4270-d0dc-4bd4-8524-13848f77fb72
+		summarizeBy: none
+		sourceColumn: Release Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Release Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b9c3cc9-ac77-443a-82dc-9b7e43795022
+		summarizeBy: none
+		sourceColumn: Release Year
+
+	column 'Decade Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ce534bbb-faff-41f9-a05d-862036334955
+		summarizeBy: none
+		sourceColumn: Decade Sort
+
+	column 'Release Period'
+		dataType: string
+		lineageTag: 0afab77b-6952-4b36-9185-ab299b5d76d9
+		summarizeBy: none
+		sourceColumn: Release Period
+		sortByColumn: 'Release Period Sort'
+
+	column 'Release Period Sort'
+		dataType: int64
+		isHidden
+		lineageTag: fb8d4cc9-5430-49fa-b4b4-2924d07efa57
+		summarizeBy: none
+		sourceColumn: Release Period Sort
+
+	column Tempo
+		dataType: string
+		lineageTag: dedf2a8c-6e1a-47b6-bbb9-4e4efc2f154f
+		summarizeBy: none
+		sourceColumn: Tempo
+		sortByColumn: 'Tempo Sort'
+
+	column 'Tempo Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 4c3fd2e6-2ba4-463a-8d25-ec4544334e09
+		summarizeBy: none
+		sourceColumn: Tempo Sort
+
+	column 'Popularity Tier'
+		dataType: string
+		lineageTag: 7e550c36-08a9-4753-89fc-1fb80aa52f2f
+		summarizeBy: none
+		sourceColumn: Popularity Tier
+		sortByColumn: 'Tier Sort'
+
+	column 'Tier Sort'
+		dataType: int64
+		isHidden
+		lineageTag: ddd8ec0e-c329-45e5-a03c-6e272fff973f
+		summarizeBy: none
+		sourceColumn: Tier Sort
+
+	partition Tracks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvPath), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    BlankToNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"bpm", "gain_db", "itunes_countries", "itunes_price_usd"}),
+				    Typed = Table.TransformColumnTypes(BlankToNull, {
+				        {"track_id", type text}, {"track_title", type text}, {"artist_name", type text}, {"album_title", type text}, {"primary_genre", type text},
+				        {"chart_appearances_count", Int64.Type}, {"best_chart_position", Int64.Type}, {"deezer_rank", Int64.Type}, {"duration_sec", Int64.Type},
+				        {"bpm", type number}, {"gain_db", type number}, {"release_date", type date}, {"release_year", Int64.Type}
+				    }, "en-US"),
+				    Score = Table.AddColumn(Typed, "Score", each [deezer_rank] / 10000, type number),
+				    Explicit = Table.AddColumn(Score, "Is Explicit", each if Text.Lower([explicit_lyrics]) = "true" then 1 else 0, Int64.Type),
+				    OnITunes = Table.AddColumn(Explicit, "Is iTunes", each if Text.Lower([itunes_charted]) = "true" then 1 else 0, Int64.Type),
+				    Stores = Table.AddColumn(OnITunes, "iTunes Country Count", each if [itunes_countries] = null then null else List.Count(Text.Split([itunes_countries], ";")), Int64.Type),
+				    Decade = Table.AddColumn(Stores, "Decade Sort", each Number.IntegerDivide([release_year], 10) * 10, Int64.Type),
+				    Period = Table.AddColumn(Decade, "Release Period", each
+				        if [release_year] < 1980 then "Pre-80s" else if [release_year] < 1990 then "80s" else if [release_year] < 2000 then "90s"
+				        else if [release_year] < 2010 then "00s" else if [release_year] < 2020 then "10s" else if [release_year] < 2024 then "2020-23"
+				        else Text.From([release_year]), type text),
+				    PeriodSort = Table.AddColumn(Period, "Release Period Sort", each
+				        if [release_year] < 1980 then 1970 else if [release_year] < 2020 then [Decade Sort] else if [release_year] < 2024 then 2020 else [release_year], Int64.Type),
+				    Tempo = Table.AddColumn(PeriodSort, "Tempo", each
+				        if [bpm] = null then "No BPM data" else if [bpm] < 90 then "Slow <90" else if [bpm] < 120 then "Mid 90-119" else if [bpm] < 140 then "Upbeat 120-139" else "Fast 140+", type text),
+				    TempoSort = Table.AddColumn(Tempo, "Tempo Sort", each
+				        if [bpm] = null then 5 else if [bpm] < 90 then 1 else if [bpm] < 120 then 2 else if [bpm] < 140 then 3 else 4, Int64.Type),
+				    Tier = Table.AddColumn(TempoSort, "Popularity Tier", each
+				        if [deezer_rank] >= 900000 then "Mega-hit 90+" else if [deezer_rank] >= 700000 then "High 70-89" else if [deezer_rank] >= 500000 then "Moderate 50-69" else "Niche <50", type text),
+				    TierSort = Table.AddColumn(Tier, "Tier Sort", each
+				        if [deezer_rank] >= 900000 then 1 else if [deezer_rank] >= 700000 then 2 else if [deezer_rank] >= 500000 then 3 else 4, Int64.Type),
+				    Kept = Table.SelectColumns(TierSort, {
+				        "track_id", "track_title", "artist_name", "album_title", "primary_genre", "Score", "chart_appearances_count", "best_chart_position",
+				        "duration_sec", "bpm", "gain_db", "Is Explicit", "Is iTunes", "itunes_countries", "iTunes Country Count", "release_date", "release_year",
+				        "Decade Sort", "Release Period", "Release Period Sort", "Tempo", "Tempo Sort", "Popularity Tier", "Tier Sort"}),
+				    Renamed = Table.RenameColumns(Kept, {
+				        {"track_id", "Track ID"}, {"track_title", "Track"}, {"artist_name", "Artist"}, {"album_title", "Album"}, {"primary_genre", "Genre"},
+				        {"chart_appearances_count", "Chart Count"}, {"best_chart_position", "Best Pos"}, {"duration_sec", "Duration Sec"}, {"bpm", "BPM"},
+				        {"gain_db", "Gain dB"}, {"itunes_countries", "iTunes Countries"}, {"release_date", "Release Date"}, {"release_year", "Release Year"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

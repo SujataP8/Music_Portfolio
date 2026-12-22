@@ -1,0 +1,6 @@
+/// Full path of the CSV. Change this one value if you move the file.
+expression CsvPath = "C:\Users\Admin\Downloads\music_streaming_hits_charts_2026.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 39e03d9d-d128-4880-9319-0a01d548be80
+
+	annotation PBI_ResultType = Text
+

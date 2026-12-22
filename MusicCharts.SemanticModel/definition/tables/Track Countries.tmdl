@@ -1,0 +1,40 @@
+/// One row per track per iTunes store country where the track charted (219 rows for 90 tracks).
+table 'Track Countries'
+	lineageTag: 818965a2-75ff-498c-9b7d-5a41cde4877b
+
+	column 'Track ID'
+		dataType: string
+		isHidden
+		lineageTag: ada010a3-c06f-45f9-b108-b9911aace8d8
+		summarizeBy: none
+		sourceColumn: Track ID
+
+	column 'Country Code'
+		dataType: string
+		lineageTag: 24cfc4f3-047b-43bd-b41a-d1ef3fa3edc9
+		summarizeBy: none
+		sourceColumn: Country Code
+
+	column Country
+		dataType: string
+		lineageTag: 71e63fbc-3aad-48c1-b1d3-221205576614
+		summarizeBy: none
+		sourceColumn: Country
+
+	partition 'Track Countries' = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectRows(Tracks, each [iTunes Countries] <> null),
+				    Kept = Table.SelectColumns(Source, {"Track ID", "iTunes Countries"}),
+				    Split = Table.TransformColumns(Kept, {{"iTunes Countries", each List.Transform(Text.Split(_, ";"), Text.Trim)}}),
+				    Expanded = Table.ExpandListColumn(Split, "iTunes Countries"),
+				    Renamed = Table.RenameColumns(Expanded, {{"iTunes Countries", "Country Code"}}),
+				    Names = [AU = "Australia", BR = "Brazil", CA = "Canada", DE = "Germany", ES = "Spain", FR = "France", GB = "United Kingdom", ID = "Indonesia", IT = "Italy", JP = "Japan", MX = "Mexico", US = "United States"],
+				    Named = Table.AddColumn(Renamed, "Country", each Record.FieldOrDefault(Names, [Country Code], [Country Code]), type text),
+				    Typed = Table.TransformColumnTypes(Named, {{"Track ID", type text}, {"Country Code", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

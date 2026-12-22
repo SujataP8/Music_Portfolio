@@ -1,0 +1,13 @@
+# Power BI local files (machine-specific, can contain data)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Data file is not stored in the repo
+*.csv
+
+# Local helper and draft post, not part of the project
+tools/
+LinkedIn_post.md
+
+# Office temp files
+~$*
